@@ -1,0 +1,100 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[project]
+name = "crypto-platform-backend"
+version = "0.1.0"
+description = "Control plane du systeme crypto autonome (FastAPI + SQLite)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "apscheduler>=3.10,<4",
+    "ccxt>=4.3",
+    "httpx>=0.27",
+    "anthropic>=0.40",
+    "structlog>=24.1",
+    "jinja2>=3.1",
+    "cryptography>=50.0.1",
+    "openai>=3.13.0",
+    "numpy>=2.5.4",
+    "pandas>=3.1.0",
+    "vectorbt>=1.2.0",
+    "torch>=2.15.0",
+    "transformers>=5.22.1",
+    "chronos-forecasting>=2.3.2",
+    "lightgbm>=4.7.0",
+    "tirex-ts>=1.4.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "types-requests",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["."]
+# code tiers copie tel quel (Kronos, MIT, ADR-031)
+extend-exclude = ["app/arena/models/vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W", "N", "SIM", "T20"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "scripts", "tests"]
+warn_unused_ignores = false
+# code tiers copie tel quel (Kronos, MIT, ADR-031) : ni verifie ni suivi
+exclude = ["app/arena/models/vendor/"]
+
+[[tool.mypy.overrides]]
+module = ["ccxt", "ccxt.*", "apscheduler", "apscheduler.*", "pandas", "pandas.*", "vectorbt", "vectorbt.*", "numba", "numba.*"]
+ignore_missing_imports = true
+
+# zoo de modeles (ADR-031) : chronos n'est pas type ; torch et transformers le sont
+[[tool.mypy.overrides]]
+module = ["chronos", "chronos.*", "tirex", "tirex.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["app.arena.models.vendor.*"]
+follow_imports = "skip"
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+# tests reels du zoo (poids telecharges, torch) : uv run pytest -m models
+markers = ["models: charge les vrais poids du zoo de l'arene (saute par defaut)"]
+addopts = "-m 'not models'"
+
+# torch en version processeur (ADR-031) : sous Linux (image Docker), index CPU de PyTorch pour
+# eviter les wheels CUDA ; sous macOS, PyPI (wheels arm64 sans CUDA).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

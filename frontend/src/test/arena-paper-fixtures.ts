@@ -1,0 +1,228 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+// Reponses simulees des routes de l'etage 2 (formats de backend/app/api/arena.py, lot 10.10).
+import type { ArenaPaperAgentOut, ArenaPaperDetailOut, ArenaPaperOverviewOut } from "@/api/arena";
+
+const CRITERIA_OK = [
+  {
+    code: "days",
+    label: "Jours à l'étage 2",
+    ok: true,
+    value: 6.2,
+    target: 5,
+    detail: "6,2 jours sur 5,0",
+  },
+  {
+    code: "trades",
+    label: "Trades clôturés",
+    ok: true,
+    value: 140,
+    target: 100,
+    detail: "140 trades sur 100",
+  },
+  {
+    code: "degradation",
+    label: "Test de dégradation",
+    ok: true,
+    value: 1.4,
+    target: 0.5,
+    detail: "+0,80 % en 6,2 jours contre +0,57 % attendus : 140 % gardé (minimum 50 %)",
+  },
+  {
+    code: "drawdown",
+    label: "Drawdown du juge",
+    ok: true,
+    value: -0.02,
+    target: -0.15,
+    detail: "-2,00 % (limite -15 %)",
+  },
+  {
+    code: "net_gain",
+    label: "Gain net après frais",
+    ok: true,
+    value: 0.008,
+    target: 0,
+    detail: "+0,80 % net",
+  },
+  {
+    code: "witnesses",
+    label: "Au-dessus des témoins",
+    ok: true,
+    value: 0.008,
+    target: -0.01,
+    detail: "+0,80 % contre 0 % (ne rien faire) et -1,00 % (BTC conservé)",
+  },
+];
+
+export const PAPER_READY: ArenaPaperAgentOut = {
+  genome_id: 101,
+  label: "RSI rebond BTC",
+  family: "rsi",
+  pairs: ["BTC/USDT"],
+  status: "ready_for_live",
+  stage: 2,
+  promoted_at: "2026-10-26T02:20:00Z",
+  days_at_stage2: 7.1,
+  book_id: 4,
+  book_status: "running",
+  opened_at: "2026-10-26T02:21:00Z",
+  last_tick_at: "2026-11-02T04:00:00Z",
+  days: 6.2,
+  initial_usd: 1000,
+  equity_usd: 1008,
+  net_return: 0.008,
+  max_drawdown: -0.02,
+  n_trades: 140,
+  open_positions: 1,
+  sharpe: 1.8,
+  btc_hold_return: -0.01,
+  backtest: { net_return: 0.3, days: 270, sharpe: 2.1, generation_id: 3 },
+  eligible: true,
+  criteria: CRITERIA_OK,
+  degradation: {
+    passed: true,
+    metric: "return",
+    ratio: 1.4,
+    expected: 0.0057,
+    actual: 0.008,
+    detail: "+0,80 % en 6,2 jours contre +0,57 % attendus : 140 % gardé (minimum 50 %)",
+  },
+  ready_for_live: true,
+  ready_at: "2026-11-02T03:00:00Z",
+};
+
+export const PAPER_YOUNG: ArenaPaperAgentOut = {
+  ...PAPER_READY,
+  genome_id: 202,
+  label: "Bollinger ETH",
+  pairs: ["ETH/USDT"],
+  status: "alive",
+  days: 2.5,
+  n_trades: 37,
+  net_return: -0.004,
+  max_drawdown: -0.031,
+  eligible: false,
+  ready_for_live: false,
+  ready_at: null,
+  criteria: CRITERIA_OK.map((c) =>
+    c.code === "days"
+      ? { ...c, ok: false, value: 2.5, detail: "2,5 jours sur 5,0" }
+      : c.code === "trades"
+        ? { ...c, ok: false, value: 37, detail: "37 trades sur 100" }
+        : c,
+  ),
+  degradation: {
+    passed: false,
+    metric: "return",
+    ratio: -1.7,
+    expected: 0.0023,
+    actual: -0.004,
+    detail: "-0,40 % en 2,5 jours contre +0,23 % attendus : -170 % gardé (minimum 50 %)",
+  },
+};
+
+export const ARENA_PAPER: ArenaPaperOverviewOut = {
+  count: 2,
+  ready: 1,
+  agents: [PAPER_READY, PAPER_YOUNG],
+  params: {
+    min_days: 5,
+    min_trades: 100,
+    degradation_min: 0.5,
+    degradation_metric: "return",
+    max_days: 28,
+    initial_usd: 1000,
+    max_drawdown: 0.15,
+    promotion_day: "lundi",
+    promotion_hour_utc: 3,
+  },
+  next_review_at: "2026-11-09T03:00:00Z",
+  stage3_locked: true,
+};
+
+export const ARENA_PAPER_EMPTY: ArenaPaperOverviewOut = {
+  ...ARENA_PAPER,
+  count: 0,
+  ready: 0,
+  agents: [],
+};
+
+export const ARENA_PAPER_DETAIL: ArenaPaperDetailOut = {
+  agent: PAPER_READY,
+  book: {
+    id: 4,
+    status: "running",
+    opened_at: "2026-10-26T02:21:00Z",
+    closed_at: null,
+    closed_reason: null,
+    initial_usd: 1000,
+    cash_usd: 610,
+    equity_usd: 1008,
+    fees_usd: 1.2,
+    n_trades: 140,
+    holdings: {
+      "BTC/USDT": {
+        qty: 0.004,
+        entry_price: 99000,
+        entry_ts: 0,
+        mark: 99500,
+        value_usd: 398,
+        unrealized_usd: 2,
+      },
+    },
+    metrics: { n_orders: 320, n_unfilled: 40, maker_fills: 250, taker_fills: 30 },
+  },
+  books: [],
+  equity: [
+    { ts: "2026-10-26T02:21:00Z", equity: 1 },
+    { ts: "2026-10-29T02:21:00Z", equity: 0.995 },
+    { ts: "2026-11-02T04:00:00Z", equity: 1.008 },
+  ],
+  orders: [
+    {
+      id: 9,
+      ts: "2026-11-02T03:55:00Z",
+      pair: "BTC/USDT",
+      side: "sell",
+      order_type: "limit",
+      post_only: true,
+      qty: 0.004,
+      limit_price: 99600,
+      status: "filled",
+      filled_qty: 0.004,
+      reason: "take_profit",
+      closed_at: "2026-11-02T03:58:00Z",
+      inputs: { genome_hash: "abc" },
+    },
+    {
+      id: 8,
+      ts: "2026-11-02T03:40:00Z",
+      pair: "BTC/USDT",
+      side: "buy",
+      order_type: "limit",
+      post_only: true,
+      qty: 0.004,
+      limit_price: 99000,
+      status: "cancelled",
+      filled_qty: 0,
+      reason: "expired",
+      closed_at: "2026-11-02T03:44:00Z",
+      inputs: { genome_hash: "abc" },
+    },
+  ],
+  fills: [
+    {
+      id: 5,
+      order_id: 9,
+      ts: "2026-11-02T03:58:00Z",
+      pair: "BTC/USDT",
+      side: "sell",
+      qty: 0.004,
+      price: 99600,
+      fee_usd: 0,
+      slippage_usd: 0,
+      liquidity: "maker",
+      realized_pnl_usd: 2.4,
+    },
+  ],
+  stage3_locked: true,
+};

@@ -1,0 +1,38 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0a1122;
+  --color-foreground: #eef2f7;
+  --color-card: #111a2e;
+  --color-card-foreground: #eef2f7;
+  --color-muted: #18233a;
+  --color-muted-foreground: #94a3b8;
+  --color-border: #22304a;
+  --color-primary: #2ee59d;
+  --color-primary-foreground: #06121f;
+  --color-accent: #f7931a;
+  --color-accent-foreground: #1a0f00;
+  --color-positive: #4ade80;
+  --color-negative: #f87171;
+  --color-negative-strong: #dc2626;
+  --color-warning: #fbbf24;
+  --color-ring: #2ee59d;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}

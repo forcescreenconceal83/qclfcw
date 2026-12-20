@@ -1,0 +1,109 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Pile complete : make dev (tout en conteneurs). Ports hote : backend 8100, frontend 5174,
+# hummingbot-api 8001, freqtrade 8081. Aucun fichier .env requis : la configuration se fait
+# dans l'UI (page Configuration) et se persiste chiffree dans ./data.
+# Nom du projet Docker (sinon derive du dossier "infra"). Minuscules imposees par Compose.
+name: mazcrypto
+
+services:
+  control-plane:
+    build:
+      context: ..
+      dockerfile: infra/control-plane/Dockerfile
+    container_name: control-plane
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DB_PATH: /srv/data/platform.db
+      SECRETS_DIR: /srv/data
+      FREQTRADE_USER_DATA: infra/freqtrade/user_data
+      HUMMINGBOT_API_URL: http://hummingbot-api:8000
+      FREQTRADE_API_URL: http://freqtrade:8080
+      LOG_LEVEL: INFO
+    volumes:
+      - ../backend/app:/srv/backend/app
+      - ../backend/scripts:/srv/backend/scripts
+      - ../data:/srv/data
+      - ../infra/freqtrade/user_data:/srv/infra/freqtrade/user_data
+      - ..:/srv/host:ro
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "8100:8000"
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    container_name: frontend
+    working_dir: /app
+    environment:
+      VITE_API_PROXY: http://control-plane:8000
+    volumes:
+      - ../frontend:/app
+      - frontend-node-modules:/app/node_modules
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5174"]
+    ports:
+      - "5174:5174"
+    depends_on:
+      - control-plane
+    restart: unless-stopped
+
+  hummingbot-api:
+    image: hummingbot/hummingbot-api:latest
+    container_name: hummingbot-api
+    ports:
+      - "8001:8000"
+    environment:
+      USERNAME: admin
+      PASSWORD: admin
+      BROKER_HOST: hummingbot-broker
+      BROKER_PORT: "1883"
+      DATABASE_URL: postgresql+asyncpg://hbot:hummingbot-api@hummingbot-postgres:5432/hummingbot_api
+      CONFIG_PASSWORD: admin
+    volumes:
+      - ./hummingbot/bots:/hummingbot-api/bots
+      - ./hummingbot/conf/controllers:/hummingbot-api/bots/conf/controllers
+      - ./hummingbot/conf/scripts:/hummingbot-api/bots/conf/scripts
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - hummingbot-broker
+      - hummingbot-postgres
+    restart: unless-stopped
+
+  hummingbot-broker:
+    image: emqx:5
+    container_name: hummingbot-broker
+    environment:
+      EMQX_NAME: hummingbot-broker
+      EMQX_LOADED_PLUGINS: emqx_recon,emqx_retainer,emqx_management,emqx_dashboard
+    restart: unless-stopped
+
+  hummingbot-postgres:
+    image: postgres:16-alpine
+    container_name: hummingbot-postgres
+    environment:
+      POSTGRES_DB: hummingbot_api
+      POSTGRES_USER: hbot
+      POSTGRES_PASSWORD: hummingbot-api
+    volumes:
+      - hummingbot-pg:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  freqtrade:
+    image: freqtradeorg/freqtrade:stable
+    container_name: freqtrade
+    volumes:
+      - ./freqtrade/user_data:/freqtrade/user_data
+      - ./freqtrade/config.dryrun.json:/freqtrade/config.dryrun.json:ro
+    ports:
+      - "8081:8080"
+    command: >
+      trade --logfile /freqtrade/user_data/logs/freqtrade.log
+      --config /freqtrade/config.dryrun.json
+      --strategy TrendDonchian
+      --dry-run
+    restart: unless-stopped
+
+volumes:
+  hummingbot-pg:
+  frontend-node-modules:

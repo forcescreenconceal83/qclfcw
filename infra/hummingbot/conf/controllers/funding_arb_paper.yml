@@ -1,0 +1,37 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Controller generique Hummingbot v2 : funding rate arbitrage
+# Seuils : phase 1 (ADR-008). Le control plane verifie ces valeurs contre strategy_params.
+id: funding_arb_paper
+controller_name: funding_rate_arbitrage
+controller_type: generic
+connectors:
+  - bybit
+  - bybit_perpetual
+tokens:
+  - BTC
+  - ETH
+  - SOL
+  - XRP
+  - DOGE
+  - ADA
+  - LINK
+  - AVAX
+  - DOT
+  - LTC
+  - BNB
+  - SUI
+  - NEAR
+  - UNI
+  - AAVE
+  - ARB
+  - ENA
+  - WLD
+  - ONDO
+  - ETHFI
+position_size_quote: 1800          # 20 % d'un core de 9 000 USD (spot + marge)
+leverage: 1
+min_funding_rate_profitability: 0.000114   # 10 % annualise / (365 * 3) fundings par jour
+funding_rate_diff_stop_loss: 0.0           # sortie si le funding net passe sous 0 %
+trade_profitability_condition_to_enter: false
+profitability_to_take_profit: 1.0          # pas de TP sur la base, sortie par les regles funding
+max_active_positions: 5

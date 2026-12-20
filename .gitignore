@@ -1,0 +1,83 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# ---------------------------------------------------------------------------
+# Secrets and credentials (never committed, see docs/risk-and-safety.md)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.enc
+*.pem
+*.key
+*.p12
+*.pfx
+secrets*.json
+.live-confirmed
+.autobot-live-confirmed
+infra/hummingbot/.env
+infra/hummingbot/conf/*_keys*
+infra/freqtrade/user_data/config*.json
+
+# ---------------------------------------------------------------------------
+# Runtime data: database, downloads, generated files, model weights, logs
+# Everything the platform writes lives in data/ (mounted as /srv/data).
+# ---------------------------------------------------------------------------
+data/
+srv/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+logs/
+*.safetensors
+*.ckpt
+*.pt
+*.onnx
+.cache/
+
+# Hummingbot runtime state (only the .gitkeep skeleton is versioned)
+infra/hummingbot/bots/**
+!infra/hummingbot/bots/**/
+!infra/hummingbot/bots/**/.gitkeep
+
+# Freqtrade runtime state (only the dry-run config and strategies are versioned)
+infra/freqtrade/user_data/data/
+infra/freqtrade/user_data/backtest_results/
+infra/freqtrade/user_data/hyperopt_results/
+infra/freqtrade/user_data/logs/
+infra/freqtrade/user_data/strategies/*.json
+infra/freqtrade/user_data/strategies/__pycache__/
+infra/freqtrade/user_data/hyperopt.lock
+
+# ---------------------------------------------------------------------------
+# Build output, environments and caches
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+*.tsbuildinfo
+*.local
+.vite/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+coverage/
+htmlcov/
+.coverage
+
+# ---------------------------------------------------------------------------
+# Editors, OS and local assistant settings
+# ---------------------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/settings.json
+.claude/settings.local.json
+.claude/worktrees/

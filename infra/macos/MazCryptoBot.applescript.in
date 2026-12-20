@@ -1,0 +1,12 @@
+-- App Dock "Maz CryptoBot" : si l'UI repond deja, l'ouvre sans toucher a Docker.
+-- Sinon ouvre Terminal et lance infra/macos/launch-dev.sh (make dev si besoin).
+-- Genere par `make dock-app` (le chemin du depot remplace __REPO__).
+try
+	do shell script "curl -sf -m 2 -o /dev/null http://localhost:5174/"
+	do shell script "open 'http://localhost:5174/revolut-x'"
+on error
+	tell application "Terminal"
+		activate
+		do script "cd " & quoted form of "__REPO__" & " && ./infra/macos/launch-dev.sh"
+	end tell
+end try

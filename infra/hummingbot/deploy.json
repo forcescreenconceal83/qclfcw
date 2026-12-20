@@ -1,0 +1,7 @@
+{
+  "instance_name": "funding_arb_paper",
+  "credentials_profile": "master_account",
+  "controllers_config": ["funding_arb_paper.yml"],
+  "max_global_drawdown_quote": 450,
+  "max_controller_drawdown_quote": 180
+}

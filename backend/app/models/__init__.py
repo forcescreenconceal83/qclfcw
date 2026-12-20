@@ -1,0 +1,107 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+"""Modeles SQLAlchemy (spec section 6.3)."""
+
+from app.models.arena import (
+    ArenaAiReview,
+    ArenaGeneration,
+    ArenaGenome,
+    ArenaHypothesis,
+    ArenaLiveBook,
+    ArenaLiveOrder,
+    ArenaLivePosition,
+    ArenaLiveRun,
+    ArenaModel,
+    ArenaPaperBook,
+    ArenaPaperFill,
+    ArenaPaperOrder,
+    ArenaResult,
+    ArenaStageEvent,
+    ArenaVaultUse,
+)
+from app.models.autobot import (
+    AutobotAiView,
+    AutobotBook,
+    AutobotDecision,
+    AutobotOrder,
+    AutobotPosition,
+    AutobotRun,
+)
+from app.models.base import Base, utcnow
+from app.models.engines import EngineRow
+from app.models.journal import (
+    BacktestRun,
+    LlmCall,
+    Postmortem,
+    RiskEvent,
+    RiskState,
+    StrategyParams,
+)
+from app.models.market import FundingRate, News, NewsDigest, Ohlcv
+from app.models.positions import Order, PnlDaily, Position
+from app.models.research import ExchangeMarketSeen, ResearchAssetData
+from app.models.revolutx import (
+    AssetSentiment,
+    OpportunityStudy,
+    RevolutXCandle,
+    RevolutXCandleRange,
+    RevolutXExecution,
+    RevolutXExplanation,
+    RevolutXOrder,
+    RevolutXSnapshot,
+    RevolutXSyncState,
+    RevolutXTransaction,
+)
+from app.models.satellite import Candidate
+
+__all__ = [
+    "ArenaAiReview",
+    "ArenaGeneration",
+    "ArenaGenome",
+    "ArenaHypothesis",
+    "ArenaLiveBook",
+    "ArenaLiveOrder",
+    "ArenaLivePosition",
+    "ArenaLiveRun",
+    "ArenaModel",
+    "ArenaPaperBook",
+    "ArenaPaperFill",
+    "ArenaPaperOrder",
+    "ArenaResult",
+    "ArenaStageEvent",
+    "ArenaVaultUse",
+    "AssetSentiment",
+    "AutobotAiView",
+    "AutobotBook",
+    "AutobotDecision",
+    "AutobotOrder",
+    "AutobotPosition",
+    "AutobotRun",
+    "BacktestRun",
+    "Base",
+    "Candidate",
+    "EngineRow",
+    "ExchangeMarketSeen",
+    "FundingRate",
+    "LlmCall",
+    "News",
+    "NewsDigest",
+    "OpportunityStudy",
+    "Ohlcv",
+    "Order",
+    "PnlDaily",
+    "Position",
+    "Postmortem",
+    "ResearchAssetData",
+    "RevolutXCandle",
+    "RevolutXCandleRange",
+    "RevolutXExecution",
+    "RevolutXExplanation",
+    "RevolutXOrder",
+    "RevolutXSnapshot",
+    "RevolutXSyncState",
+    "RevolutXTransaction",
+    "RiskEvent",
+    "RiskState",
+    "StrategyParams",
+    "utcnow",
+]
